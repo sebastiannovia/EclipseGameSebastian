@@ -45,8 +45,8 @@ extends Node2D
 # bodies: the gate and ceiling slabs cap the swing arcs above them and force the
 # route underneath, and the islands themselves block the hook's line of sight, so
 # there is no straight-line shortcut down the level. Exit portal at x 5360 on the
-# final island. DeathPlane at y 175 spans the whole level. Camera limits are the
-# level bounds, so the camera never reveals sky outside the playable strip.
+# final island. DeathPlane at y 175 spans the whole level. The camera follows
+# upward swings freely and stays within the level's sides and lower edge.
 
 const ACTION_RESTART := &"restart"
 const ACTION_MOVE_LEFT := &"move_left"
@@ -56,12 +56,18 @@ const SOUND_RESPAWN: AudioStream = preload("res://assets/audio/sfx/stratos_v1/sf
 const SOUND_COMPLETE: AudioStream = preload("res://assets/audio/sfx/stratos_v1/sfx/level_complete.wav")
 
 const LIMIT_LEFT: float = 0.0
-const LIMIT_TOP: float = -300.0
 const LIMIT_RIGHT: float = 5560.0
 const LIMIT_BOTTOM: float = 200.0
 const TUTORIAL_END_X: float = 760.0 ## past the first Sky Skimmer encounter
 
 const HINT_SECONDS: float = 8.0 ## completed control summary stays visible this long
+
+const COIN_RESULTS_SCENE: PackedScene = preload("res://scenes/ui/CoinResults.tscn")
+const COIN_MEDALS := [
+	{"fraction": 0.25, "name": "Bronze", "color": Color("e8a46c")},
+	{"fraction": 0.50, "name": "Silver", "color": Color("c6d8ee")},
+	{"fraction": 0.75, "name": "Gold", "color": Color("ffd477")},
+]
 
 enum State { PLAYING, WON }
 enum TutorialStep { MOVE, JUMP, GRAPPLE, RELEASE, COMPLETE }
@@ -88,6 +94,8 @@ var _hint_elapsed: float = 0.0
 var _controller_prompts: bool = false
 var _coin_count: int = 0
 var _special_coin_count: int = 0
+var _available_coins: int = 0
+var _available_special_coins: int = 0
 var _wind_audio: AudioStreamPlayer = null
 var _level_audio: AudioStreamPlayer = null
 var _wind_fade: Tween = null
@@ -95,12 +103,22 @@ var _wind_fade: Tween = null
 
 func _ready() -> void:
 	add_to_group("collectible_tracker")
+	for node in get_tree().get_nodes_in_group(&"coin_pickups"):
+		var coin := node as CoinPickup
+		if coin != null and is_ancestor_of(coin):
+			if coin.is_in_group(CoinPickup.SPECIAL_GROUP):
+				_available_special_coins += maxi(1, coin.value)
+			else:
+				_available_coins += maxi(1, coin.value)
 	_camera.limit_left = LIMIT_LEFT
-	_camera.limit_top = LIMIT_TOP
 	_camera.limit_right = LIMIT_RIGHT
 	_camera.limit_bottom = LIMIT_BOTTOM
 
 	_death_plane.body_entered.connect(_on_death)
+	for node in get_tree().get_nodes_in_group(&"swing_hazard"):
+		var hazard := node as SwingHazard
+		if hazard != null and is_ancestor_of(hazard):
+			hazard.player_hit.connect(_on_death)
 	_exit_area.body_entered.connect(_on_exit)
 	_player.visual_jump.connect(_on_tutorial_jump)
 	_player.grapple_attached.connect(_on_first_grapple_attached)
@@ -128,6 +146,45 @@ func add_special_collectibles(amount: int) -> void:
 func _update_collectible_hud() -> void:
 	_coin_count_label.text = "× %03d" % _coin_count
 	_special_count_label.text = "× %03d" % _special_coin_count
+
+
+func _show_coin_reward() -> void:
+	var available := _available_coins + _available_special_coins
+	if available <= 0:
+		return
+
+	var collected := _coin_count + _special_coin_count
+	var earned_medal := false
+	var medal_title := "No medal earned"
+	var medal_color := Color("9c91a9")
+	var next_goal := ""
+	for medal in COIN_MEDALS:
+		var required := ceili(available * float(medal["fraction"]))
+		if collected < required:
+			next_goal = "  •  %d more for %s" % [required - collected, medal["name"]]
+			break
+		earned_medal = true
+		medal_title = "%s medal" % medal["name"]
+		medal_color = medal["color"]
+
+	var results := COIN_RESULTS_SCENE.instantiate() as VBoxContainer
+	var medal_icon: CenterContainer = results.get_node("MedalIcon")
+	var medal_face: Polygon2D = medal_icon.get_node("Icon/Face")
+	var medal_label: Label = results.get_node("MedalLabel")
+	var coin_breakdown: Label = results.get_node("CoinBreakdown")
+	var coin_progress: Label = results.get_node("CoinProgress")
+	medal_icon.visible = earned_medal
+	medal_face.color = medal_color
+	medal_label.add_theme_color_override("font_color", medal_color)
+	medal_label.text = medal_title
+	coin_breakdown.text = "Coins %d / %d  •  Special coins %d / %d" % [
+		_coin_count, _available_coins, _special_coin_count, _available_special_coins,
+	]
+	coin_progress.text = "Medal progress %d / %d%s" % [collected, available, next_goal]
+
+	var victory_box := _time_label.get_parent()
+	victory_box.add_child(results)
+	victory_box.move_child(results, _time_label.get_index() + 1)
 
 
 func _input(event: InputEvent) -> void:
@@ -272,6 +329,7 @@ func _on_exit(body: Node2D) -> void:
 	_player.clear_grapple_state()
 	_player.set_physics_process(false)
 	_time_label.text = "Time  %.1f s" % _elapsed
+	_show_coin_reward()
 	_victory.visible = true
 
 

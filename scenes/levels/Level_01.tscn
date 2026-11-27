@@ -23,11 +23,13 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/Waterfall.tscn" id="25_waterfall"]
 [ext_resource type="Texture2D" uid="uid://c66fkgmrccs7b" path="res://assets/art/portals/fluid_vortex_v5/entry/frame_static/entry_frame_static_no_core.png" id="26_portal_entry_frame"]
 [ext_resource type="Texture2D" uid="uid://c1hx1rhbtcqv8" path="res://assets/art/portals/fluid_vortex_v5/exit/frame_static/exit_frame_static_no_core_mirrored.png" id="27_portal_exit_frame"]
+[ext_resource type="PackedScene" path="res://scenes/objects/SwingHazard.tscn" id="28_swing_hazard"]
 [ext_resource type="Script" uid="uid://ybcojwwfgq65" path="res://scripts/effects/world_effects.gd" id="90_world_effects"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nafxw"]
 shader = ExtResource("8_tj285")
 shader_parameter/blur_radius = 7.0
+shader_parameter/saturation = 0.75
 
 [sub_resource type="RectangleShape2D" id="RectArch"]
 size = Vector2(180, 44)
@@ -345,7 +347,7 @@ grass_thickness = 5.0
 shape = SubResource("RectRockA")
 
 [node name="RockCeiling" type="StaticBody2D" parent="Formations" unique_id=556113073]
-position = Vector2(4030, -140)
+position = Vector2(3897, -218)
 script = ExtResource("2_island")
 grass_color = Color(0.62, 0.6, 0.7, 1)
 grass_lit_color = Color(0.78, 0.76, 0.86, 1)
@@ -377,6 +379,17 @@ position = Vector2(2700, 175)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeathPlane" unique_id=503849668]
 shape = SubResource("RectDeathPlane")
+
+[node name="SwingHazard" parent="." unique_id=871554396 instance=ExtResource("28_swing_hazard")]
+position = Vector2(2108, -29)
+
+[node name="SwingHazard2" parent="." unique_id=346598715 instance=ExtResource("28_swing_hazard")]
+position = Vector2(3791, -263)
+movement_enabled = false
+
+[node name="SwingHazard3" parent="." unique_id=347665702 instance=ExtResource("28_swing_hazard")]
+position = Vector2(4009, -261)
+movement_enabled = false
 
 [node name="GrappleTutorialSign" type="Node2D" parent="." unique_id=1549187665]
 visible = false
@@ -642,7 +655,7 @@ position = Vector2(3102, -49)
 position = Vector2(3719, 28)
 
 [node name="SpecialCoin3" parent="Monedas2" unique_id=1551101725 instance=ExtResource("9_c83vx")]
-position = Vector2(4030, -175)
+position = Vector2(3893, -268)
 
 [node name="SpecialCoin4" parent="Monedas2" unique_id=749738226 instance=ExtResource("9_c83vx")]
 position = Vector2(4793, -259)
@@ -712,7 +725,21 @@ bob_period = 2.6
 phase = 0.5
 
 [node name="Creature8" parent="Pajaros/Creatures" unique_id=192994775 instance=ExtResource("6_creature")]
-position = Vector2(3950, -78)
+position = Vector2(3913, -93)
+patrol_amplitude = 20.0
+patrol_period = 3.2
+bob_amplitude = 14.0
+phase = 0.3
+
+[node name="Creature16" parent="Pajaros/Creatures" unique_id=648843677 instance=ExtResource("6_creature")]
+position = Vector2(4355, -347)
+patrol_amplitude = 20.0
+patrol_period = 3.2
+bob_amplitude = 14.0
+phase = 0.3
+
+[node name="Creature17" parent="Pajaros/Creatures" unique_id=443696013 instance=ExtResource("6_creature")]
+position = Vector2(4165, -383)
 patrol_amplitude = 20.0
 patrol_period = 3.2
 bob_amplitude = 14.0
@@ -742,15 +769,7 @@ bob_period = 2.4
 phase = 0.5
 
 [node name="Creature12" parent="Pajaros/Creatures" unique_id=2081653443 instance=ExtResource("6_creature")]
-position = Vector2(4987, -333)
-patrol_amplitude = 28.0
-patrol_period = 3.2
-bob_amplitude = 10.0
-bob_period = 2.4
-phase = 0.5
-
-[node name="Creature13" parent="Pajaros/Creatures" unique_id=221259019 instance=ExtResource("6_creature")]
-position = Vector2(5195, -341)
+position = Vector2(5068, -356)
 patrol_amplitude = 28.0
 patrol_period = 3.2
 bob_amplitude = 10.0

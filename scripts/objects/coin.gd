@@ -7,6 +7,7 @@ class_name CoinPickup
 @export_range(0.0, 8.0, 0.25) var bob_height: float = 1.0
 
 const TRACKER_GROUP: StringName = &"collectible_tracker"
+const SPECIAL_GROUP: StringName = &"special_coin_pickups"
 const PICKUP_DURATION: float = 0.38
 const NORMAL_COIN_FRAME_COUNT: int = 8
 const PICKUP_SOUND: AudioStream = preload("res://assets/audio/sfx/stratos_v1/sfx/coin_pickup.wav")
@@ -128,9 +129,10 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _award_collection() -> void:
 	var tracker: Node = get_tree().get_first_node_in_group(TRACKER_GROUP)
+	var register_pickup := &"add_special_collectibles" if is_in_group(SPECIAL_GROUP) else &"add_coins"
 
-	if tracker != null and tracker.has_method("add_coins"):
-		tracker.call("add_coins", maxi(1, value))
+	if tracker != null and tracker.has_method(register_pickup):
+		tracker.call(register_pickup, maxi(1, value))
 	else:
 		push_warning("CoinPickup: No collectible tracker found.")
 

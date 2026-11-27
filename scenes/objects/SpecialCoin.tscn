@@ -6,7 +6,7 @@
 [sub_resource type="CircleShape2D" id="SpecialCoinPickupShape"]
 radius = 15.0
 
-[node name="SpecialCoin" type="Area2D"]
+[node name="SpecialCoin" type="Area2D" groups=["coin_pickups", "special_coin_pickups"]]
 collision_layer = 0
 collision_mask = 1
 texture_filter = 0

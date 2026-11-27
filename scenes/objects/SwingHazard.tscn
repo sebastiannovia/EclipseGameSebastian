@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/swing_hazard.gd" id="1_hazard"]
+[ext_resource type="Texture2D" path="res://assets/art/hazards/swing_crystal.png" id="2_artwork"]
+
+[sub_resource type="CircleShape2D" id="CircleHazard"]
+radius = 15.0
+
+[node name="SwingHazard" type="Node2D" groups=["swing_hazard"]]
+script = ExtResource("1_hazard")
+
+[node name="Hitbox" type="Area2D" parent="."]
+z_index = 4
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("CircleHazard")
+
+[node name="Artwork" type="Sprite2D" parent="Hitbox"]
+texture_filter = 1
+texture = ExtResource("2_artwork")

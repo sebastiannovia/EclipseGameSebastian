@@ -245,8 +245,8 @@ func _update_hook() -> void:
 	_publish_beacons()
 
 
-## Nearest eligible creature inside config.grapple_range with an unobstructed
-## line from the tie point to its grapple point. Null when there is none.
+## Nearest creature whose grapple point is above the rope tie, in range, and
+## visible from the tie point. Null when there is none.
 func _find_candidate() -> Node2D:
 	var from: Vector2 = global_position + ROPE_TIE
 	var best: Node2D = null
@@ -257,6 +257,8 @@ func _find_candidate() -> Node2D:
 		if creature == null:
 			continue
 		var anchor: Vector2 = _anchor_of(creature)
+		if anchor.y >= from.y:
+			continue
 		var distance: float = from.distance_to(anchor)
 		if distance > best_distance:
 			continue

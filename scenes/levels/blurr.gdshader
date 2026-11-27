@@ -3,6 +3,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float blur_radius : hint_range(0.0, 8.0, 0.05) = 7.0;
+uniform float saturation : hint_range(0.0, 1.0, 0.01) = 1.0;
 
 float gaussian_weight(int offset) {
 	int distance = abs(offset);
@@ -31,5 +32,7 @@ void fragment() {
 		}
 	}
 
-	COLOR = result / weight_sum;
+	vec4 blurred = result / weight_sum;
+	float luminance = dot(blurred.rgb, vec3(0.2126, 0.7152, 0.0722));
+	COLOR = vec4(mix(vec3(luminance), blurred.rgb, saturation), blurred.a);
 }

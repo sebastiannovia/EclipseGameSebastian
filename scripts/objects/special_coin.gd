@@ -42,11 +42,5 @@ func _play_pickup_sound() -> void:
 	_pickup_audio.play()
 
 
-func _award_collection() -> void:
-	var tracker: Node = get_tree().get_first_node_in_group(TRACKER_GROUP)
-	if tracker != null and tracker.has_method("add_special_collectibles"):
-		tracker.call("add_special_collectibles", maxi(1, value))
-
-
 func _pickup_duration() -> float:
 	return maxf(0.58, SPECIAL_PICKUP_SOUND.get_length() + 0.05)
