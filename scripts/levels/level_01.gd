@@ -51,6 +51,7 @@ extends Node2D
 const ACTION_RESTART := &"restart"
 const ACTION_MOVE_LEFT := &"move_left"
 const ACTION_MOVE_RIGHT := &"move_right"
+const ACTION_GRAPPLE := &"grapple"
 const WIND_AMBIENCE: AudioStream = preload("res://assets/audio/sfx/stratos_v1/loops/floating_island_wind_loop.wav")
 const SOUND_RESPAWN: AudioStream = preload("res://assets/audio/sfx/stratos_v1/sfx/player_respawn.wav")
 const SOUND_COMPLETE: AudioStream = preload("res://assets/audio/sfx/stratos_v1/sfx/level_complete.wav")
@@ -128,6 +129,7 @@ func _ready() -> void:
 	_victory.visible = false
 	_update_collectible_hud()
 	_configure_control_hint()
+	_controller_prompts = not Input.get_connected_joypads().is_empty()
 	_update_control_prompts()
 
 	_respawn()
@@ -188,17 +190,18 @@ func _show_coin_reward() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var move_pressed := (
+		event.is_action_pressed(ACTION_MOVE_LEFT)
+		or event.is_action_pressed(ACTION_MOVE_RIGHT)
+	)
 	if event is InputEventJoypadButton and event.is_pressed():
 		_set_controller_prompts(true)
-	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.35:
+	elif event is InputEventJoypadMotion and (move_pressed or event.is_action_pressed(ACTION_GRAPPLE)):
 		_set_controller_prompts(true)
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		_set_controller_prompts(false)
 
-	if _tutorial_step == TutorialStep.MOVE and (
-		event.is_action_pressed(ACTION_MOVE_LEFT)
-		or event.is_action_pressed(ACTION_MOVE_RIGHT)
-	):
+	if _tutorial_step == TutorialStep.MOVE and move_pressed:
 		_set_tutorial_step(TutorialStep.JUMP)
 
 
@@ -210,34 +213,25 @@ func _set_controller_prompts(controller: bool) -> void:
 
 
 func _update_control_prompts() -> void:
-	if _hint == null or _tutorial_ui == null:
-		return
-	if _controller_prompts:
-		match _tutorial_step:
-			TutorialStep.MOVE:
-				_hint.text = "1/4  MOVE  •  LEFT STICK OR D-PAD"
-			TutorialStep.JUMP:
-				_hint.text = "2/4  JUMP  •  A"
-			TutorialStep.GRAPPLE:
-				_hint.text = "3/4  HOLD RT NEAR A GLOWING SKY SKIMMER"
-			TutorialStep.RELEASE:
-				_hint.text = "4/4  RELEASE RT TO KEEP YOUR MOMENTUM"
-			TutorialStep.COMPLETE:
-				_hint.text = "LEFT STICK MOVE   A JUMP   HOLD RT GRAPPLE   RELEASE TO SWING   MENU RESTART"
-		_tutorial_ui.set_controller_prompts(true)
-	else:
-		match _tutorial_step:
-			TutorialStep.MOVE:
-				_hint.text = "1/4  MOVE  •  A / D OR ARROWS"
-			TutorialStep.JUMP:
-				_hint.text = "2/4  JUMP  •  SPACE"
-			TutorialStep.GRAPPLE:
-				_hint.text = "3/4  HOLD E NEAR A GLOWING SKY SKIMMER"
-			TutorialStep.RELEASE:
-				_hint.text = "4/4  RELEASE E TO KEEP YOUR MOMENTUM"
-			TutorialStep.COMPLETE:
-				_hint.text = "A / D MOVE   SPACE JUMP   HOLD E GRAPPLE   RELEASE TO SWING   R RESTART"
-		_tutorial_ui.set_controller_prompts(false)
+	var move := "Left stick / D-pad" if _controller_prompts else "A / D or arrows"
+	var jump := "A" if _controller_prompts else "Space"
+	var grapple := "RT / RB" if _controller_prompts else "E"
+	var restart := "Menu" if _controller_prompts else "R"
+	match _tutorial_step:
+		TutorialStep.MOVE:
+			_hint.text = "1/4  Move  •  %s" % move
+		TutorialStep.JUMP:
+			_hint.text = "2/4  Jump  •  %s" % jump
+		TutorialStep.GRAPPLE:
+			_hint.text = "3/4  Hold %s near a glowing Sky Skimmer" % grapple
+		TutorialStep.RELEASE:
+			_hint.text = "4/4  Release %s to keep your momentum" % grapple
+		TutorialStep.COMPLETE:
+			_hint.text = "%s Move  •  %s Jump  •  Hold %s to grapple, release to let go  •  %s Restart" % [
+				move, jump, grapple, restart,
+			]
+	_tutorial_ui.set_grapple_control(grapple)
+	_restart_button.text = "Play again (%s)" % restart
 
 
 func _configure_control_hint() -> void:

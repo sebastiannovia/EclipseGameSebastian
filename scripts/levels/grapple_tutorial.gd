@@ -3,13 +3,14 @@ extends Node2D
 class_name GrappleTutorial
 
 @onready var _control: Label = get_node("Control") as Label
+@onready var _release_message: Label = get_node("ReleaseMessage") as Label
 
 var _completed: bool = false
 
 
 func _ready() -> void:
 	_configure_label()
-	set_controller_prompts(false)
+	set_grapple_control("E")
 
 
 func _configure_label() -> void:
@@ -43,11 +44,12 @@ func _configure_label() -> void:
 		_control.add_theme_font_override("font", sign_font)
 
 
-func set_controller_prompts(controller: bool) -> void:
+func set_grapple_control(binding: String) -> void:
 	if _completed:
 		return
 
-	_control.text = "RT — HOLD TO GRAPPLE" if controller else "E — HOLD TO GRAPPLE"
+	_control.text = "HOLD %s TO GRAPPLE" % binding
+	_release_message.text = "Release %s to let go and keep\nyour momentum." % binding
 
 
 func fade_out() -> void:
